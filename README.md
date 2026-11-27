@@ -5,6 +5,8 @@ yt-dlp Python API, and FFmpeg/FFprobe. The interface is a dark, responsive web
 dashboard served only on `127.0.0.1`. Nothing is uploaded anywhere; all
 processing happens on your computer.
 
+> **Project Website:** **[Visit the YT-DLP PRO Website](https://sargonitish.github.io/yt-dlp-with-ui-ux/)** — standalone showcase of features, format policy, setup, architecture, and test results ([`docs/index.html`](docs/index.html)).
+
 > **Legal notice**
 >
 > Downloading from YouTube may violate its Terms of Service unless the content
@@ -351,6 +353,7 @@ routes/
   history.py            History list, open, remove, delete-file
 templates/              index, settings, history, base
 static/                 CSS, vanilla JS, vendored Lucide, favicon
+docs/                   Project showcase website (docs/index.html)
 tests/                  Offline pytest suite
 temp/                   Per-task temporary directories (runtime)
 downloads/              Default destination folder (runtime)

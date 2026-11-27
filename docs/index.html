@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="YT-DLP PRO — A local, private YouTube video and audio downloader built with Python 3, Flask, yt-dlp, and FFmpeg/FFprobe. Project overview, features, architecture, setup, and test report.">
+  <title>YT-DLP PRO · Project Website &amp; Showcase</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c8cff'/%3E%3Cstop offset='1' stop-color='%2338d9f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 16v22m0 0l-8-8m8 8l8-8M18 46h28' fill='none' stroke='%2308101c' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-elevated: #0e1320;
+      --panel: rgba(18, 24, 38, 0.74);
+      --panel-solid: #121828;
+      --panel-soft: rgba(255, 255, 255, 0.035);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --text: #e9edf7;
+      --text-soft: #c3cbe0;
+      --muted: #8d99b3;
+      --accent: #7c8cff;
+      --accent-2: #38d9f0;
+      --accent-grad: linear-gradient(135deg, #7c8cff 0%, #38d9f0 100%);
+      --success: #3ddc97;
+      --danger: #ff7a85;
+      --warn: #ffc857;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      --shadow-soft: 0 10px 34px rgba(0, 0, 0, 0.28);
+      --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      --transition: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 12% -10%, rgba(124, 140, 255, 0.14), transparent 60%),
+        radial-gradient(1000px 600px at 95% 0%, rgba(56, 217, 240, 0.1), transparent 55%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 { margin: 0; font-weight: 650; letter-spacing: -0.025em; line-height: 1.18; text-wrap: balance; }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* Ambient orbs */
+    .ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .ambient-orb {
+      position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.34;
+      animation: drift 24s ease-in-out infinite alternate;
+    }
+    .ambient-orb--one { width: 440px; height: 440px; background: #4a55d6; top: -150px; left: -90px; }
+    .ambient-orb--two { width: 380px; height: 380px; background: #0e7c96; top: 38%; right: -160px; animation-delay: -8s; }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(30px, 40px, 0) scale(1.08); }
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background: rgba(8, 11, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar__inner {
+      max-width: 1200px; margin: 0 auto; padding: 12px 22px;
+      display: flex; align-items: center; gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand__mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center; flex: none;
+      background: var(--accent-grad); color: #08101c;
+      box-shadow: 0 8px 26px rgba(80, 120, 255, 0.35);
+    }
+    .brand__text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand__text strong { font-size: 0.96rem; letter-spacing: 0.06em; }
+    .brand__text small { color: var(--muted); font-size: 0.72rem; }
+
+    .nav {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto;
+    }
+    .nav__link {
+      padding: 7px 12px; border-radius: 10px;
+      color: var(--muted); font-size: 0.82rem; font-weight: 500;
+      transition: color var(--transition), background var(--transition);
+    }
+    .nav__link:hover, .nav__link.is-active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .nav__pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px;
+      border: 1px solid rgba(56, 217, 240, 0.25);
+      background: rgba(56, 217, 240, 0.08);
+      color: var(--accent-2); font-size: 0.76rem; font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 17px; border-radius: 12px; border: 1px solid transparent;
+      font-family: inherit; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: transform var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn--primary {
+      background: var(--accent-grad); color: #07101c;
+      box-shadow: 0 10px 28px rgba(80, 125, 255, 0.32);
+    }
+    .btn--ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+      color: var(--text-soft);
+    }
+    .btn--ghost:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+
+    /* Container & sections */
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px 22px 84px; }
+    .section { padding: 62px 0; border-top: 1px solid var(--border); scroll-margin-top: 72px; }
+    .section__head { max-width: 780px; margin-bottom: 28px; }
+    .section__head h2, .split h2, .cta h2 {
+      margin-top: 8px;
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      letter-spacing: -0.035em;
+    }
+    .section__head p, .muted {
+      margin-top: 12px;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .kicker, .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: var(--accent-2);
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    .eyebrow {
+      padding: 6px 11px;
+      border: 1px solid rgba(56, 217, 240, 0.25);
+      border-radius: 999px;
+      background: rgba(56, 217, 240, 0.08);
+      letter-spacing: 0.08em;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 44px; align-items: center;
+      padding: 36px 0 42px;
+    }
+    .hero h1 {
+      max-width: 15ch;
+      margin-top: 18px;
+      font-size: clamp(2.35rem, 5vw, 4.1rem);
+      line-height: 1.03; letter-spacing: -0.05em;
+    }
+    .hero h1 span {
+      color: transparent;
+      background: linear-gradient(115deg, #aab4ff 5%, #7c8cff 40%, #38d9f0 100%);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .hero__lead {
+      max-width: 60ch; margin-top: 18px;
+      color: var(--text-soft); font-size: 1rem; line-height: 1.7;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin: 28px 0 0;
+    }
+    .stats div {
+      padding: 13px 14px; border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+    }
+    .stats dt { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; }
+    .stats dd { margin: 2px 0 0; color: var(--muted); font-size: 0.7rem; line-height: 1.35; }
+
+    /* Hero mock window */
+    .hero__visual { position: relative; min-width: 0; }
+    .window {
+      overflow: hidden; border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(160deg, rgba(24, 32, 52, 0.96), rgba(8, 12, 21, 0.98));
+      box-shadow: var(--shadow);
+      transform: rotate(-1deg);
+    }
+    .window__bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot--r { background: #ff6b6b; }
+    .dot--a { background: #ffc857; }
+    .dot--g { background: #3ddc97; }
+    .window__title {
+      margin-left: 8px; color: var(--muted);
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    }
+    .window__body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+    .mock-url {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+      color: var(--text-soft); font-family: var(--mono); font-size: 0.7rem;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .mock-video {
+      display: flex; gap: 12px; padding: 10px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .mock-thumb {
+      display: grid; place-items: center; width: 96px; aspect-ratio: 16 / 9; flex: none;
+      border-radius: 8px;
+      background: radial-gradient(circle at 70% 20%, rgba(56, 217, 240, 0.38), transparent 55%),
+                  linear-gradient(135deg, #2c3c74, #125a68);
+      color: #e4fbff;
+    }
+    .mock-meta { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+    .mock-meta strong { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mock-meta > span { color: var(--muted); font-size: 0.68rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .chips span {
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(124, 140, 255, 0.14); color: #cfd5ff;
+      font-size: 0.6rem; font-weight: 600;
+    }
+    .mock-plan {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+    }
+    .mock-plan__row {
+      display: flex; justify-content: space-between; gap: 10px;
+      color: var(--muted); font-size: 0.7rem;
+    }
+    .mock-plan__row b { color: var(--text-soft); font-weight: 600; }
+    .mock-progress__top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; color: var(--success); font-size: 0.68rem;
+    }
+    .mock-progress__track {
+      height: 7px; border-radius: 999px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .mock-progress__track span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent-2));
+    }
+    .float-badge {
+      position: absolute; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 11px; border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(12, 17, 28, 0.92);
+      box-shadow: var(--shadow-soft);
+      color: var(--text-soft); font-size: 0.7rem; font-weight: 600;
+      backdrop-filter: blur(10px);
+    }
+    .float-badge--one { top: -14px; right: 5%; }
+    .float-badge--two { bottom: 16px; left: -16px; }
+
+    /* Notice banner */
+    .notice {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin: 18px 0 6px; padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 200, 87, 0.24);
+      background: rgba(255, 200, 87, 0.06);
+      color: #ffe2a8; font-size: 0.84rem;
+    }
+    .notice strong { color: #fff1d1; }
+
+    /* Cards & grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 38px; align-items: start; }
+
+    .card {
+      padding: 22px; border-radius: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+    }
+    .card--bad {
+      border-color: rgba(255, 122, 133, 0.28);
+      background: linear-gradient(160deg, rgba(255, 122, 133, 0.08), rgba(255, 255, 255, 0.012));
+    }
+    .card--good {
+      border-color: rgba(61, 220, 151, 0.28);
+      background: linear-gradient(160deg, rgba(61, 220, 151, 0.08), rgba(255, 255, 255, 0.012));
+    }
+    .card__icon {
+      display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 14px;
+      border-radius: 11px; background: rgba(124, 140, 255, 0.13); color: var(--accent-2);
+    }
+    .card--bad .card__icon { background: rgba(255, 122, 133, 0.12); color: var(--danger); }
+    .card--good .card__icon { background: rgba(61, 220, 151, 0.12); color: var(--success); }
+    .card h3 { margin-bottom: 8px; font-size: 1.02rem; }
+    .card p { color: var(--muted); font-size: 0.86rem; line-height: 1.62; }
+
+    pre {
+      overflow: auto; margin: 12px 0; padding: 14px 16px;
+      border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.34); color: var(--text-soft);
+      font-family: var(--mono); font-size: 0.76rem; line-height: 1.65;
+    }
+    pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+
+    /* Interactive mode selector */
+    .mode-tabs, .install-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 9px 14px; border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted); font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all var(--transition);
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+    .tab-btn[aria-selected="true"] {
+      color: #07101c; border-color: transparent;
+      background: var(--accent-grad);
+      box-shadow: 0 8px 20px rgba(80, 125, 255, 0.25);
+    }
+    .mode-panel {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px;
+      padding: 24px; border-radius: 20px;
+      border: 1px solid rgba(124, 140, 255, 0.25);
+      background: radial-gradient(circle at 100% 0%, rgba(124, 140, 255, 0.12), transparent 50%),
+                  linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+    }
+    .mode-kv { display: flex; flex-direction: column; gap: 10px; }
+    .mode-kv div {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.22);
+      font-size: 0.82rem;
+    }
+    .mode-kv span { color: var(--muted); }
+    .mode-kv strong { color: var(--text); text-align: right; }
+
+    /* Chain & steps */
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+    .chain span {
+      padding: 6px 10px; border-radius: 8px;
+      border: 1px solid rgba(124, 140, 255, 0.24);
+      background: rgba(124, 140, 255, 0.11);
+      color: #cfd5ff; font-size: 0.74rem; font-weight: 600;
+    }
+    .steps { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .steps li {
+      display: flex; gap: 14px; padding: 15px 16px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.024);
+    }
+    .steps li > span {
+      color: var(--accent-2); font-family: var(--mono);
+      font-size: 0.78rem; font-weight: 700; padding-top: 2px;
+    }
+    .steps h3 { font-size: 0.95rem; margin-bottom: 3px; }
+    .steps p { color: var(--muted); font-size: 0.83rem; }
+
+    /* Terminal / copyable code block */
+    .terminal {
+      overflow: hidden; border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: #070a11; box-shadow: var(--shadow-soft);
+    }
+    .terminal__bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .terminal__bar b {
+      margin-left: 8px; color: var(--muted);
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    }
+    .copy-btn {
+      margin-left: auto;
+      padding: 4px 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft); font-family: inherit; font-size: 0.72rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .terminal pre { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 18px; }
+
+    /* Template tester */
+    .tpl-box {
+      padding: 22px; border-radius: 18px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.025);
+    }
+    .tpl-input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: rgba(0, 0, 0, 0.35);
+      color: var(--text); font-family: var(--mono); font-size: 0.82rem;
+    }
+    .tpl-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tpl-chip {
+      padding: 4px 9px; border-radius: 7px;
+      border: 1px solid rgba(56, 217, 240, 0.25);
+      background: rgba(56, 217, 240, 0.08);
+      color: var(--accent-2); font-family: var(--mono); font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .tpl-chip:hover { background: rgba(56, 217, 240, 0.16); }
+    .tpl-out {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(61, 220, 151, 0.07); border: 1px solid rgba(61, 220, 151, 0.22);
+      font-family: var(--mono); font-size: 0.78rem; color: #c7f9df;
+      word-break: break-all;
+    }
+
+    /* Checklist & architecture */
+    .check-list { display: flex; flex-direction: column; gap: 9px; }
+    .check-list li { display: flex; gap: 9px; color: var(--text-soft); font-size: 0.84rem; line-height: 1.5; }
+    .check-icon { color: var(--success); flex: none; margin-top: 2px; }
+    .warn-icon { color: var(--warn); flex: none; margin-top: 2px; }
+
+    .test-card {
+      padding: 20px 14px; border-radius: 16px; text-align: center;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+    }
+    .test-card strong {
+      display: block; font-size: 2rem; letter-spacing: -0.04em;
+      color: transparent; background: linear-gradient(120deg, #aab4ff, #38d9f0);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .test-card span { display: block; margin-top: 3px; color: var(--muted); font-size: 0.75rem; }
+
+    /* Accordion */
+    .faq { display: flex; flex-direction: column; gap: 10px; }
+    details.faq-item {
+      border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 0; overflow: hidden;
+    }
+    details.faq-item[open] {
+      border-color: rgba(124, 140, 255, 0.32);
+      background: rgba(255, 255, 255, 0.035);
+    }
+    details.faq-item summary {
+      padding: 15px 18px; cursor: pointer; font-weight: 600; font-size: 0.92rem;
+      list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+"; color: var(--accent-2); font-family: var(--mono); font-size: 1.1rem;
+    }
+    details.faq-item[open] summary::after { content: "−"; }
+    .faq-body {
+      padding: 0 18px 16px; color: var(--muted); font-size: 0.85rem; line-height: 1.65;
+      border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 12px;
+    }
+
+    /* CTA & Footer */
+    .cta {
+      display: flex; align-items: center; justify-content: space-between; gap: 26px;
+      margin-top: 52px; padding: 30px 32px; border-radius: 24px;
+      border: 1px solid rgba(124, 140, 255, 0.3);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(124, 140, 255, 0.18), transparent 50%),
+        radial-gradient(circle at 95% 100%, rgba(56, 217, 240, 0.12), transparent 50%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+      box-shadow: var(--shadow-soft);
+    }
+    .cta p { max-width: 54ch; margin-top: 8px; color: var(--muted); }
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 22px 42px; text-align: center;
+      color: var(--muted); font-size: 0.78rem;
+    }
+
+    .caveat {
+      margin-top: 18px; padding: 13px 16px; border-radius: 12px;
+      border: 1px solid rgba(255, 200, 87, 0.2);
+      background: rgba(255, 200, 87, 0.055);
+      color: #ffe0a3; font-size: 0.8rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .split, .mode-panel { grid-template-columns: minmax(0, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { display: none; }
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4, .stats { grid-template-columns: minmax(0, 1fr); }
+      .stats, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cta { flex-direction: column; align-items: flex-start; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--one"></span>
+    <span class="ambient-orb ambient-orb--two"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+        <span class="brand__text">
+          <strong>YT-DLP PRO</strong>
+          <small>Local Video &amp; Audio Downloader · v1.0.0</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Page sections">
+        <a class="nav__link" href="#features">Features</a>
+        <a class="nav__link" href="#modes">Modes</a>
+        <a class="nav__link" href="#format-fix">Format Fix</a>
+        <a class="nav__link" href="#install">Install &amp; CLI</a>
+        <a class="nav__link" href="#architecture">Architecture</a>
+        <a class="nav__link" href="#troubleshooting">Troubleshooting</a>
+        <a class="nav__link" href="#tests">Tests</a>
+      </nav>
+
+      <a class="nav__pill" href="https://github.com/Sargonitish/yt-dlp-with-ui-ux" target="_blank" rel="noopener noreferrer">
+        GitHub Repo ↗
+      </a>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <span class="eyebrow">127.0.0.1 Local-First Web App + CLI · Python 3 / Flask / yt-dlp / FFmpeg</span>
+        <h1>Private YouTube downloads with <span>zero guesswork.</span></h1>
+        <p class="hero__lead">
+          <strong>YT-DLP PRO</strong> is a local, dark-theme web dashboard and CLI engine built with Python 3, Flask,
+          the <code>yt-dlp</code> Python API, and FFmpeg/FFprobe. Served strictly on <code>127.0.0.1</code>,
+          it inspects live formats before downloading, solves YouTube's JS challenge, streams real SSE progress,
+          and verifies every file with FFprobe before saving.
+        </p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#install">Quick Start &amp; Install</a>
+          <a class="btn btn--ghost" href="#features">Explore All Features</a>
+          <a class="btn btn--ghost" href="https://github.com/Sargonitish/yt-dlp-with-ui-ux/blob/main/README.md" target="_blank" rel="noopener noreferrer">Read README.md ↗</a>
+        </div>
+
+        <dl class="stats">
+          <div><dt>109</dt><dd>offline pytest tests passing</dd></div>
+          <div><dt>3 + 2</dt><dd>video &amp; audio output modes</dd></div>
+          <div><dt>1–5</dt><dd>live concurrent tasks</dd></div>
+          <div><dt>100%</dt><dd>local on 127.0.0.1</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="window">
+          <div class="window__bar">
+            <span class="dot dot--r"></span><span class="dot dot--a"></span><span class="dot dot--g"></span>
+            <span class="window__title">http://127.0.0.1:5000 · Plan Preview</span>
+          </div>
+          <div class="window__body">
+            <div class="mock-url">https://www.youtube.com/watch?v=Wjew3Rc1PYI</div>
+            <div class="mock-video">
+              <div class="mock-thumb">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+              <div class="mock-meta">
+                <strong>4K Reference Stream · Verified Plan</strong>
+                <span>2160p · AV1 / VP9 / H.264 · yt-dlp-ejs + Deno</span>
+                <div class="chips">
+                  <span>4320p</span><span>2160p</span><span>1440p</span><span>1080p</span><span>720p</span><span>144p</span>
+                </div>
+              </div>
+            </div>
+            <div class="mock-plan">
+              <div class="mock-plan__row"><span>Video stream</span><b>2160p · AV1 · dynamic selector</b></div>
+              <div class="mock-plan__row"><span>Audio stream</span><b>Opus · fallback chain ready</b></div>
+              <div class="mock-plan__row"><span>Output container</span><b>MKV (Best Quality) / MP4</b></div>
+              <div class="mock-plan__row"><span>Overwrite policy</span><b>HTTP 409 conflict guard</b></div>
+            </div>
+            <div>
+              <div class="mock-progress__top"><span>FFprobe streams, duration &amp; size verified</span><b>100%</b></div>
+              <div class="mock-progress__track"><span></span></div>
+            </div>
+          </div>
+        </div>
+        <span class="float-badge float-badge--one">SSE + Last-Event-ID</span>
+        <span class="float-badge float-badge--two">FFprobe verified</span>
+      </div>
+    </section>
+
+    <div class="notice" role="note">
+      <strong>Legal notice:</strong>
+      <span>
+        Downloading from YouTube may violate its Terms of Service unless the content is yours, is licensed for download
+        (e.g., Creative Commons or public domain), or you have the owner's permission. You are responsible for complying
+        with applicable laws and terms. This app does <strong>not</strong> circumvent DRM, paywalls, or access restrictions.
+      </span>
+    </div>
+
+    <!-- FEATURES -->
+    <section id="features" class="section">
+      <div class="section__head">
+        <span class="kicker">Capabilities documented in README.md</span>
+        <h2>Everything happening inside YT-DLP PRO.</h2>
+        <p>Every subsystem—from metadata inspection and fallback format planning to native folder picking, browser cookie detection, and localhost CSRF hardening—runs locally on your machine.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card__icon">4K+</div>
+          <h3>Up to 4K / 8K Resolution</h3>
+          <p>Fetches highest available video &amp; audio streams and merges automatically with FFmpeg. Supports Best Quality (MKV), MP4 Compatible, MP4 Re-encode, MP3, and M4A.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">PLAN</div>
+          <h3>Live Metadata &amp; Plan Card</h3>
+          <p>Before downloading, preview title, channel, duration, available resolutions/fps/codecs, exact format IDs, estimated size, and final output container.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">SSE</div>
+          <h3>Real-Time SSE Progress</h3>
+          <p>Server-Sent Events stream real percentage, speed, downloaded/total bytes, and ETA—with zero fake percentages, heartbeats, and <code>Last-Event-ID</code> resume.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">403</div>
+          <h3>Fresh-URL Retry &amp; Temp Safety</h3>
+          <p>Per-task temp folder (<code>temp/&lt;task_id&gt;/</code>), no blind resume of expiring YouTube URLs, and automatic fresh-URL retry with alternate clients on HTTP 403 (up to 2 retries).</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">FF</div>
+          <h3>FFprobe Verification &amp; 409 Guard</h3>
+          <p>Verifies streams, duration, and file size before moving into your destination. Existing files trigger HTTP 409 with <strong>Overwrite</strong>, <strong>Keep both</strong> <code> (1)</code>, or <strong>Cancel</strong>.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">HIST</div>
+          <h3>History &amp; Safe File Actions</h3>
+          <p>Open File, Open Folder, Remove Entry (never deletes disk files), or Delete file from disk with explicit confirmation—plus missing-file detection.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">CK</div>
+          <h3>Auto Browser Cookie Detection</h3>
+          <p>Off by default. Detects Chromium, Chrome, and Firefox across standard, Snap, and Flatpak paths, selects the newest non-empty cookie DB, and redacts cookie values from logs.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">DIR</div>
+          <h3>Native Folder Picker &amp; Validation</h3>
+          <p>Short-lived subprocess picker (<code>tkinter</code> → <code>zenity</code> → <code>kdialog</code>) with manual path fallback, symlink resolution, protected-path blocking, write probing, and 10% space headroom check.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon">SEC</div>
+          <h3>Localhost Security &amp; Offline UI</h3>
+          <p>Host-header validation, Origin/Referer checks, per-session <code>X-Session-Token</code>, strict CSP (<code>script-src 'self'</code>), <code>nosniff</code>, <code>no-store</code>, and vendored Lucide icons for offline use.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE OUTPUT MODES -->
+    <section id="modes" class="section">
+      <div class="section__head">
+        <span class="kicker">Video &amp; Audio Modes</span>
+        <h2>Choose quality without wasted re-encoding.</h2>
+        <p>Select a mode below to inspect how the planner picks containers, codecs, and fallback paths.</p>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Output modes">
+        <button class="tab-btn" role="tab" aria-selected="true" data-mode="best">Best Quality (MKV)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="mp4">MP4 Compatible</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="reencode">MP4 Re-encode (slow)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="mp3">Audio Only · MP3</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="m4a">Audio Only · M4A / AAC</button>
+      </div>
+
+      <div class="mode-panel" id="mode-panel" aria-live="polite">
+        <div>
+          <span class="kicker" id="mode-kicker">Video mode · Stream Copy</span>
+          <h3 id="mode-title" style="margin-top:8px; font-size:1.35rem;">Best Quality</h3>
+          <p id="mode-desc" class="muted" style="margin-top:10px;">
+            Stream-copies the highest available video and audio streams directly into an MKV container for maximum resolution and framerate (up to 4K/8K when offered).
+          </p>
+          <p id="mode-note" class="muted" style="margin-top:12px; font-size:0.84rem;">
+            Best for archival or playback in VLC / mpv when sources use AV1 or VP9.
+          </p>
+        </div>
+        <div class="mode-kv">
+          <div><span>Container</span><strong id="mode-container">MKV</strong></div>
+          <div><span>Codec strategy</span><strong id="mode-codec">Native stream copy (AV1 / VP9 / H.264 + Opus / AAC)</strong></div>
+          <div><span>Quality options</span><strong id="mode-qualities">Best, 4320p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p</strong></div>
+          <div><span>Processing cost</span><strong id="mode-cost">Fast (remux only, no video transcode)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE FORMAT FIX -->
+    <section id="format-fix" class="section">
+      <div class="section__head">
+        <span class="kicker">Core Engineering Fix</span>
+        <h2>From “Requested format is not available” to resilient dynamic selection.</h2>
+        <p>
+          Modern YouTube videos require solving a JavaScript/n-challenge and expose varying codec combinations.
+          Hardcoded format IDs and rigid H.264 assumptions fail; dynamic selector chains and EJS runtime solving fix it cleanly.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card--bad">
+          <div class="card__icon">!</div>
+          <h3>Before</h3>
+          <pre><code>ERROR: [youtube] Wjew3Rc1PYI:
+Requested format is not available.
+Use --list-formats for a list of available formats.</code></pre>
+          <p>Without a JS challenge solver, only storyboard images appeared—or rigid selectors rejected valid AV1/VP9/combined streams without fallback or diagnostics.</p>
+        </article>
+        <article class="card card--good">
+          <div class="card__icon">✓</div>
+          <h3>After</h3>
+          <pre><code>yt-dlp-ejs solver + Deno/Node runtime active
+2160p AV1 + Opus    → Best Quality (MKV)
+1080p H.264 + AAC   → MP4 Compatible
+144p / Re-encode    → Verified with FFprobe</code></pre>
+          <p>No format IDs are hardcoded. Unavailable resolutions automatically fall back to the nearest available stream and report exact diagnostics if YouTube rejects all formats.</p>
+        </article>
+      </div>
+
+      <div class="split" style="margin-top:30px;">
+        <div>
+          <span class="kicker">How a download flows</span>
+          <ol class="steps">
+            <li><span>01</span><div><h3>Validate single video URL</h3><p>Playlists, live/upcoming streams, userinfo/tricky ports, and non-YouTube hosts are rejected before network calls.</p></div></li>
+            <li><span>02</span><div><h3>Inspect formats &amp; preview plan</h3><p>Builds quality choices from live formats returned by yt-dlp with exact format IDs, codecs, estimated size, and filename preview.</p></div></li>
+            <li><span>03</span><div><h3>Download with fallback chain</h3><p>Progressively retries selectors and handles HTTP 403 expiration with up to two fresh-URL extraction retries.</p></div></li>
+            <li><span>04</span><div><h3>Verify &amp; move atomically</h3><p>FFmpeg merges/converts inside <code>temp/&lt;task_id&gt;/</code>, FFprobe checks streams/duration/size, and conflict policy protects existing files.</p></div></li>
+          </ol>
+        </div>
+
+        <aside class="card" style="border-color: rgba(124, 140, 255, 0.28);">
+          <span class="kicker">Selector Fallback Chain</span>
+          <h3 style="margin-top:8px;">Prefer quality. Avoid unnecessary work.</h3>
+          <div class="chain">
+            <span>Best Video + Audio</span>
+            <span>→</span>
+            <span>Best Combined Stream</span>
+            <span>→</span>
+            <span>Best Video w/ Audio</span>
+          </div>
+          <ul class="check-list">
+            <li><span class="check-icon">✓</span><span><code>yt-dlp-ejs</code> installed from <code>requirements.txt</code>, with GitHub official solver fallback if missing.</span></li>
+            <li><span class="check-icon">✓</span><span>Detected Deno (recommended) or Node.js runtime path passed explicitly to yt-dlp.</span></li>
+            <li><span class="check-icon">✓</span><span>MP4 Compatible remuxes without quality loss when already MP4-safe, converts audio only when possible, and transcodes only as last resort.</span></li>
+            <li><span class="check-icon">✓</span><span>Diagnostics panel surfaces yt-dlp age, JS runtime, EJS solver, FFmpeg, cookie mode, format counts, and recent output.</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- INSTALL, RUN & CLI -->
+    <section id="install" class="section">
+      <div class="section__head">
+        <span class="kicker">Setup &amp; Usage</span>
+        <h2>Run locally in minutes (Web UI or CLI harness).</h2>
+        <p>Requires Python 3.10+ (tested on 3.12), FFmpeg &amp; FFprobe on <code>PATH</code>, Deno or Node.js, and optional <code>python3-tk</code> / <code>zenity</code> / <code>kdialog</code> for the native folder dialog.</p>
+      </div>
+
+      <div class="install-tabs" role="tablist" aria-label="Installation and CLI tabs">
+        <button class="tab-btn" role="tab" aria-selected="true" data-install="ubuntu">Ubuntu / Debian</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-install="windows">Windows 11</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-install="run">Run &amp; Use App</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-install="cli">CLI Harness (cli.py)</button>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal__bar">
+          <span class="dot dot--r"></span><span class="dot dot--a"></span><span class="dot dot--g"></span>
+          <b id="install-title">Ubuntu / Debian setup</b>
+          <button class="copy-btn" type="button" id="copy-install">Copy</button>
+        </div>
+        <pre><code id="install-code">cd /path/to/yt-dlp
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# System dependencies (FFmpeg, folder picker, Deno JS runtime)
+sudo apt update
+sudo apt install -y ffmpeg python3-tk zenity
+curl -fsSL https://deno.land/install.sh | sh
+# or Node.js: sudo apt install -y nodejs</code></pre>
+      </div>
+
+      <div class="split" style="margin-top:26px;">
+        <div class="tpl-box">
+          <span class="kicker">Filename Templates</span>
+          <h3 style="margin-top:8px;">Safe, customizable output naming</h3>
+          <p class="muted" style="margin-top:6px; font-size:0.84rem;">
+            Default: <code>%(title)s [%(id)s].%(ext)s</code>. Unsupported fields and path separators are rejected; control chars, Windows reserved names, and length are sanitized.
+          </p>
+          <label for="tpl-input" style="display:block; margin-top:12px; font-size:0.78rem; color:var(--muted);">Try supported template tokens:</label>
+          <input id="tpl-input" class="tpl-input" type="text" value="%(title)s [%(id)s].%(ext)s" aria-label="Filename template preview">
+          <div class="tpl-tokens">
+            <button type="button" class="tpl-chip" data-tok="%(title)s">%(title)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(id)s">%(id)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(uploader)s">%(uploader)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(upload_date)s">%(upload_date)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(resolution)s">%(resolution)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(ext)s">%(ext)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(duration)s">%(duration)s</button>
+            <button type="button" class="tpl-chip" data-tok="%(channel)s">%(channel)s</button>
+          </div>
+          <div class="tpl-out" id="tpl-out">Preview: Sample Video Title [Wjew3Rc1PYI].mp4</div>
+        </div>
+
+        <div class="card">
+          <span class="kicker">Runtime &amp; Storage Paths</span>
+          <h3 style="margin-top:8px;">Everything stored locally</h3>
+          <ul class="check-list" style="margin-top:14px;">
+            <li><span class="check-icon">•</span><span><code>data/settings.json</code> — atomic JSON writes (defaults, quality/mode, live concurrency 1–5, template, cookies, JS runtime).</span></li>
+            <li><span class="check-icon">•</span><span><code>data/history.json</code> — completed tasks with Open File / Open Folder / Remove / Delete file actions.</span></li>
+            <li><span class="check-icon">•</span><span><code>data/thumbs/</code> — server-side thumbnail cache fetched strictly from YouTube image hosts for validated IDs.</span></li>
+            <li><span class="check-icon">•</span><span><code>temp/&lt;task_id&gt;/</code> — isolated per-task temp directory; orphaned dirs older than 24h are cleaned on startup.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & SECURITY -->
+    <section id="architecture" class="section">
+      <div class="section__head">
+        <span class="kicker">Architecture &amp; Security Model</span>
+        <h2>Modular Python backend, vanilla JS frontend, hardened localhost boundary.</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Repository Layout</h3>
+          <pre><code>app.py              Entry point, security middleware, startup report
+config.py           Paths, defaults, format choices, protected paths
+cli.py              Engine-only CLI harness (check, info, download)
+downloader/
+  youtube.py        yt-dlp pipeline, 403 retry, re-encode, verify, move
+  metadata.py       Metadata extraction without download
+  formats.py        Format selection, container policy, plan preview
+  progress.py       Task state, progress tracker, SSE event bus
+  merger.py         FFprobe verification, re-encode, atomic/stream move
+  cleanup.py        Safe temp cleanup, 24h orphan sweep
+  tasks.py          Bounded dispatcher, cancellation, history, retry flows
+  errors.py         Exception-to-friendly-message mapping
+  cookies.py        yt-dlp cookie option helpers
+  js_runtime.py     Deno / Node runtime detection
+core/
+  security.py       Host/Origin/token, URL/filename/path validation
+  storage.py        Atomic JSON, locks, settings and history managers
+  system.py         Dependency checks, disk space, open file/folder
+  folder_picker.py  Subprocess native folder dialog
+  cookies.py        Chromium, Chrome &amp; Firefox profile DB detection
+routes/             main.py, download.py, settings.py, history.py
+templates/          index, settings, history, base
+static/             CSS, vanilla JS, vendored Lucide icons, favicon
+docs/               Project showcase website (GitHub Pages)
+tests/              Offline deterministic pytest suite (109 tests)</code></pre>
+        </div>
+
+        <div class="card">
+          <h3>Security Guarantees</h3>
+          <ul class="check-list" style="margin-top:12px;">
+            <li><span class="check-icon">✓</span><span>Binds exclusively to <code>127.0.0.1</code> (auto-increments from port <code>5000</code> if busy); rejects invalid <code>Host</code> headers (DNS-rebinding guard).</span></li>
+            <li><span class="check-icon">✓</span><span>State-changing endpoints enforce same-origin <code>Origin</code>/<code>Referer</code> and a random per-session <code>X-Session-Token</code> compared via <code>hmac.compare_digest</code>.</span></li>
+            <li><span class="check-icon">✓</span><span>Strict Content Security Policy (<code>script-src 'self'</code>, zero inline scripts), <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, and <code>Cache-Control: no-store</code> API responses.</span></li>
+            <li><span class="check-icon">✓</span><span>Open File / Open Folder accept only task or history IDs—never raw client paths—and re-validate stored paths inside the destination folder.</span></li>
+            <li><span class="check-icon">✓</span><span>All FFmpeg, FFprobe, pip, and folder-picker subprocesses use argument lists; <code>shell=True</code> is never used.</span></li>
+            <li><span class="check-icon">✓</span><span>Destination validation resolves symlinks, blocks protected OS directories, probes real write permissions, and enforces 10% free-space headroom.</span></li>
+            <li><span class="check-icon">✓</span><span>Metadata endpoints are rate-limited per session, and cookie values are redacted from logs and technical details.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TROUBLESHOOTING -->
+    <section id="troubleshooting" class="section">
+      <div class="section__head">
+        <span class="kicker">Troubleshooting Guide</span>
+        <h2>Quick answers from the README.</h2>
+      </div>
+
+      <div class="faq">
+        <details class="faq-item">
+          <summary>HTTP 403 / “unable to download video data”</summary>
+          <div class="faq-body">YouTube stream URLs are signed and expire. The app uses a fresh per-task temp directory and never blindly resumes stale URLs; on a 403 it re-extracts fresh URLs and retries with alternate player clients (up to 2 retries). If it still fails, open <strong>Settings → Update yt-dlp</strong> (or run <code>.venv/bin/pip install -U yt-dlp</code>) and restart.</div>
+        </details>
+        <details class="faq-item">
+          <summary>“Sign in to confirm you're not a bot” or age-restricted videos</summary>
+          <div class="faq-body">Open <strong>Settings</strong> and choose a browser under <strong>Use cookies from browser</strong> (Chromium, Chrome, or Firefox across distro, Snap, and Flatpak paths), or point to a <code>cookies.txt</code> file. Cookies are optional, off by default, and redacted from logs. Only use cookies for content you are authorized to access.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Missing JavaScript runtime or only storyboards returned</summary>
+          <div class="faq-body">Modern YouTube extraction often needs Deno (recommended) or Node.js. Check the dependency panel in Settings and select <code>auto</code>, <code>deno</code>, or <code>node</code>. Ensure <code>yt-dlp-ejs</code> from <code>requirements.txt</code> is installed.</div>
+        </details>
+        <details class="faq-item">
+          <summary>AV1 / VP9 video will not play in default player</summary>
+          <div class="faq-body"><strong>Best Quality</strong> keeps original codecs in MKV (use VLC or mpv). For universal playback on phones, browsers, and TVs, pick <strong>MP4 Compatible</strong> or <strong>MP4 Re-encode</strong>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>“The selected format is not available”</summary>
+          <div class="faq-body">Common for MP4 Compatible above 1080p or combined-only videos. The app retries progressively more permissive selectors automatically; if it still fails, pick <strong>Best Available</strong> or a lower resolution.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Native folder picker, protected path, port in use, or leftover temp files</summary>
+          <div class="faq-body">On Linux, install <code>python3-tk</code> and/or <code>zenity</code> (or <code>kdialog</code> on KDE), or type a path manually. System folders like <code>/</code>, <code>/etc</code>, <code>/usr</code>, or <code>C:\Windows</code> are blocked. Busy ports auto-increment from <code>5000</code>. Failed merges preserve <code>temp/&lt;task_id&gt;/</code> so you can click <strong>Retry merge</strong> or <strong>Clean up</strong> (orphans &gt;24h auto-clean on startup).</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TESTS & KNOWN LIMITATIONS -->
+    <section id="tests" class="section">
+      <div class="section__head">
+        <span class="kicker">Verification &amp; Limitations</span>
+        <h2>Tested offline and against real YouTube streams.</h2>
+      </div>
+
+      <div class="grid-4">
+        <div class="test-card"><strong>109</strong><span>offline pytest tests passing</span></div>
+        <div class="test-card"><strong>2160p</strong><span>AV1 / VP9 plan verified</span></div>
+        <div class="test-card"><strong>1080p</strong><span>H.264 / AAC MP4 plan</span></div>
+        <div class="test-card"><strong>144p</strong><span>end-to-end FFprobe verified</span></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:22px;">
+        <div class="card">
+          <h3>Verified in This Build</h3>
+          <ul class="check-list" style="margin-top:12px;">
+            <li><span class="check-icon">✓</span><span>Environment: Ubuntu 24.04, Python 3.12, FFmpeg/FFprobe 6.1.1, Deno 2.9.5.</span></li>
+            <li><span class="check-icon">✓</span><span>109 offline tests (<code>.venv/bin/python -m pytest -q</code>): URL/path/filename security, dynamic format chains, JS runtime, error mapping, atomic JSON storage, FFmpeg <code>lavfi</code> integration, SSE bus, retry merge, cookie detection/redaction, and Flask middleware.</span></li>
+            <li><span class="check-icon">✓</span><span>Real network downloads in Best Quality MKV, MP4 Compatible, MP3, and M4A, plus <strong>Keep both</strong> renaming, cancellation, SSE progress, history, and delete confirmation.</span></li>
+            <li><span class="check-icon">✓</span><span>4K video <code>Wjew3Rc1PYI</code> format plans (2160p→144p), 144p H.264/AAC MP4 &amp; AV1/Opus MKV downloads, MP4 Re-encode, and unavailable-selector retry.</span></li>
+            <li><span class="check-icon">✓</span><span>Browser UI end-to-end with zero JS console errors, plus Snap Chromium cookie extraction (<code>~/snap/chromium/common/chromium/Default</code>).</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Known Limitations &amp; Unverified Areas</h3>
+          <ul class="check-list" style="margin-top:12px;">
+            <li><span class="warn-icon">!</span><span>Single-video downloads only; playlists and live/upcoming streams are rejected.</span></li>
+            <li><span class="warn-icon">!</span><span>No DRM, paywall, or access-control circumvention.</span></li>
+            <li><span class="warn-icon">!</span><span>Built-in Flask server is intended strictly for single-user localhost use—never expose to a network.</span></li>
+            <li><span class="warn-icon">!</span><span>Not exhaustively verified: Windows 11 on real hardware (uses <code>pathlib</code> + platform checks; needs verification), full 4K/8K real downloads, interrupted-network recovery on every OS, and bot-check/age-restricted content requiring cookies.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cta">
+        <div>
+          <span class="kicker">Open Source · Local First</span>
+          <h2>Ready to run YT-DLP PRO on your machine?</h2>
+          <p>Clone the repository, create a Python virtual environment, and launch the dashboard or CLI harness.</p>
+        </div>
+        <div class="actions" style="margin-top:0;">
+          <a class="btn btn--primary" href="https://github.com/Sargonitish/yt-dlp-with-ui-ux" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
+          <a class="btn btn--ghost" href="#install">View Install Commands</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    YT-DLP PRO v1.0.0 · Runs entirely on your computer (<code>127.0.0.1</code>) · Download only content you own or are authorized to download.
+  </footer>
+
+  <script>
+    (function () {
+      const modes = {
+        best: {
+          kicker: "Video mode · Stream Copy",
+          title: "Best Quality (MKV)",
+          desc: "Stream-copies the highest available video and audio streams directly into an MKV container for maximum resolution and framerate (up to 4K/8K when offered).",
+          note: "Best for archival or playback in VLC / mpv when sources use AV1 or VP9.",
+          container: "MKV",
+          codec: "Stream copy (AV1 / VP9 / H.264 + Opus / AAC)",
+          qualities: "Best, 4320p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p",
+          cost: "Fast (remux only, no video transcode)"
+        },
+        mp4: {
+          kicker: "Video mode · Smart Remux",
+          title: "MP4 Compatible",
+          desc: "Prefers H.264/AAC, remuxes without quality loss when the source is already MP4-safe, converts only the audio when possible, and falls back to full H.264/AAC transcode only when needed.",
+          note: "Plays everywhere (phones, browsers, QuickTime, TVs) without unnecessary re-encoding.",
+          container: "MP4",
+          codec: "H.264 / AAC preferred (remux → audio-only → transcode)",
+          qualities: "Best, 4320p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p",
+          cost: "Fast when H.264/MP4-safe exists; transcodes only if required"
+        },
+        reencode: {
+          kicker: "Video mode · Full Transcode",
+          title: "MP4 Re-encode (slow)",
+          desc: "Downloads the best available stream and always transcodes video and audio to universal H.264 + AAC inside an MP4 container.",
+          note: "Useful when you want maximum resolution converted strictly to H.264/AAC despite higher CPU time.",
+          container: "MP4",
+          codec: "Always H.264 (libx264) + AAC",
+          qualities: "Best, 4320p, 2160p, 1440p, 1080p, 720p, 480p, 360p, 240p, 144p",
+          cost: "Slow & CPU-heavy (full FFmpeg re-encode)"
+        },
+        mp3: {
+          kicker: "Audio only · Constant Bitrate",
+          title: "MP3 Audio",
+          desc: "Extracts the best audio stream and encodes to constant-bitrate (CBR) MP3 using FFmpeg.",
+          note: "Select Best/High (320 kbps), Medium (192 kbps), or Low (128 kbps).",
+          container: "MP3",
+          codec: "MP3 (CBR 320 / 192 / 128 kbps)",
+          qualities: "Best (320k), High (320k), Medium (192k), Low (128k)",
+          cost: "Fast audio transcode"
+        },
+        m4a: {
+          kicker: "Audio only · AAC / Stream Copy",
+          title: "M4A / AAC Audio",
+          desc: "Saves audio in an M4A container using lossless stream copy for Best Available or AAC encoding at 256 / 160 / 128 kbps.",
+          note: "Ideal for Apple devices and modern media players with minimal overhead.",
+          container: "M4A",
+          codec: "AAC stream copy (Best) or 256 / 160 / 128 kbps",
+          qualities: "Best (copy), High (256k), Medium (160k), Low (128k)",
+          cost: "Instant (stream copy) or fast AAC encode"
+        }
+      };
+
+      document.querySelectorAll("[data-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-mode]").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+          btn.setAttribute("aria-selected", "true");
+          const m = modes[btn.getAttribute("data-mode")];
+          document.getElementById("mode-kicker").textContent = m.kicker;
+          document.getElementById("mode-title").textContent = m.title;
+          document.getElementById("mode-desc").textContent = m.desc;
+          document.getElementById("mode-note").textContent = m.note;
+          document.getElementById("mode-container").textContent = m.container;
+          document.getElementById("mode-codec").textContent = m.codec;
+          document.getElementById("mode-qualities").textContent = m.qualities;
+          document.getElementById("mode-cost").textContent = m.cost;
+        });
+      });
+
+      const installs = {
+        ubuntu: {
+          title: "Ubuntu / Debian setup",
+          code: "cd /path/to/yt-dlp\npython3 -m venv .venv\nsource .venv/bin/activate\npip install --upgrade pip\npip install -r requirements.txt\n\n# System dependencies (FFmpeg, folder picker, Deno JS runtime)\nsudo apt update\nsudo apt install -y ffmpeg python3-tk zenity\ncurl -fsSL https://deno.land/install.sh | sh\n# or Node.js: sudo apt install -y nodejs"
+        },
+        windows: {
+          title: "Windows 11 PowerShell setup (needs verification on real Windows)",
+          code: "# 1. Install Python 3.10+ (tick 'Add python.exe to PATH')\n# 2. Install FFmpeg and Deno (or OpenJS.NodeJS.LTS):\nwinget install Gyan.FFmpeg\nwinget install DenoLand.Deno\n\n# 3. Create venv & install Python packages:\ncd C:\\path\\to\\yt-dlp\npy -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt"
+        },
+        run: {
+          title: "Run & run offline tests",
+          code: "# Start web UI on http://127.0.0.1:5000 (auto-increments if busy)\npython app.py\n\n# Start without opening browser automatically\npython app.py --no-browser\n\n# Run the offline deterministic test suite (109 tests)\n.venv/bin/python -m pytest -q"
+        },
+        cli: {
+          title: "CLI harness (engine only)",
+          code: ".venv/bin/python cli.py check\n.venv/bin/python cli.py info \"https://www.youtube.com/watch?v=VIDEO_ID\"\n\n.venv/bin/python cli.py download \"https://youtu.be/VIDEO_ID\" \\\n  --dest ~/Downloads --type video --mode best\n\n.venv/bin/python cli.py download \"https://youtu.be/VIDEO_ID\" \\\n  --type mp3 --audio-quality high --overwrite rename\n\n# Options: --type video|mp3|m4a  --quality best|4320|2160|1440|1080|720|480|360|240|144\n#          --mode best|mp4|reencode  --audio-quality best|high|medium|low\n#          --overwrite fail|rename|overwrite  --keep-temp"
+        }
+      };
+
+      document.querySelectorAll("[data-install]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-install]").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+          btn.setAttribute("aria-selected", "true");
+          const item = installs[btn.getAttribute("data-install")];
+          document.getElementById("install-title").textContent = item.title;
+          document.getElementById("install-code").textContent = item.code;
+        });
+      });
+
+      const copyBtn = document.getElementById("copy-install");
+      copyBtn.addEventListener("click", function () {
+        const text = document.getElementById("install-code").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = "Copied!";
+            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600);
+          });
+        }
+      });
+
+      const tplInput = document.getElementById("tpl-input");
+      const tplOut = document.getElementById("tpl-out");
+      const sampleValues = {
+        title: "Sample Video Title",
+        id: "Wjew3Rc1PYI",
+        uploader: "ExampleChannel",
+        upload_date: "20261127",
+        resolution: "2160p",
+        ext: "mp4",
+        duration: "214",
+        channel: "ExampleChannel"
+      };
+      function renderTpl() {
+        let val = tplInput.value || "%(title)s [%(id)s].%(ext)s";
+        if (val.includes("/") || val.includes("\\")) {
+          tplOut.textContent = "Rejected: path separators are not allowed in filename templates.";
+          return;
+        }
+        const badField = val.match(/%\(([^)]+)\)s/g);
+        if (badField) {
+          for (const token of badField) {
+            const key = token.slice(2, -2);
+            if (!(key in sampleValues)) {
+              tplOut.textContent = "Rejected: unsupported template field " + token;
+              return;
+            }
+          }
+        }
+        const rendered = val.replace(/%\(([^)]+)\)s/g, function (_, k) { return sampleValues[k]; });
+        tplOut.textContent = "Preview: " + rendered;
+      }
+      tplInput.addEventListener("input", renderTpl);
+      document.querySelectorAll("[data-tok]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const tok = chip.getAttribute("data-tok");
+          if (!tplInput.value.includes(tok)) {
+            tplInput.value = tplInput.value.replace(/\.%\(ext\)s$/, "") + " - " + tok + ".%(ext)s";
+            renderTpl();
+          }
+        });
+      });
+      renderTpl();
+    })();
+  </script>
+</body>
+</html>
