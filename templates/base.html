@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="session-token" content="{{ token }}">
+  <meta name="app-version" content="{{ app_version }}">
+  <meta name="color-scheme" content="dark">
+  <title>{{ app_name }}{% if page == 'settings' %} · Settings{% elif page == 'history' %} · History{% endif %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ page }}" data-legal-ack="{{ '1' if legal_ack|default(true) else '0' }}">
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--one"></span>
+    <span class="ambient-orb ambient-orb--two"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="/" aria-label="{{ app_name }} home">
+        <span class="brand__mark"><i data-lucide="download"></i></span>
+        <span class="brand__text">
+          <strong>{{ app_name }}</strong>
+          <small>{{ app_subtitle }}</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav__link{% if page == 'index' %} is-active{% endif %}" href="/">
+          <i data-lucide="layout-dashboard"></i><span>Download</span>
+        </a>
+        <a class="nav__link{% if page == 'history' %} is-active{% endif %}" href="/history">
+          <i data-lucide="history"></i><span>History</span>
+        </a>
+        <a class="nav__link{% if page == 'settings' %} is-active{% endif %}" href="/settings">
+          <i data-lucide="settings"></i><span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="status-group">
+        <span class="badge" id="ytdlp-badge" title="yt-dlp version">yt-dlp …</span>
+        <span class="server-status" id="server-status" title="Local server status">
+          <span class="server-status__dot" aria-hidden="true"></span>
+          <span class="server-status__text">Server</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>
+      Runs entirely on your computer · v{{ app_version }} ·
+      Download only content you own or are authorized to download.
+    </p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  <div id="modal-root"></div>
+
+  {% if page == 'index' %}
+  <div class="modal-backdrop" id="legal-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+      <div class="modal__icon"><i data-lucide="shield-alert"></i></div>
+      <h2 id="legal-title">Before you start</h2>
+      <p>
+        Downloading from YouTube may violate its Terms of Service unless the content is yours,
+        licensed for download (for example Creative Commons or public domain), or you have the
+        owner's permission.
+      </p>
+      <p>
+        You are responsible for complying with applicable laws and terms. This app does not
+        bypass DRM, paywalls, or access restrictions.
+      </p>
+      <div class="modal__actions">
+        <button class="btn btn--primary" id="legal-accept" type="button">I understand</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='vendor/lucide/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% if page == 'index' %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% elif page == 'settings' %}
+  <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+  {% elif page == 'history' %}
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+  {% endif %}
+</body>
+</html>

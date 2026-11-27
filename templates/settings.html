@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="hero__eyebrow"><i data-lucide="settings"></i> Preferences</div>
+    <h1>Settings</h1>
+    <p class="muted">Defaults are stored locally in <code>data/settings.json</code>.</p>
+  </div>
+  <button id="save-settings" class="btn btn--primary" type="button"><i data-lucide="save"></i> Save settings</button>
+</section>
+
+<div class="settings-grid">
+  <section class="card">
+    <div class="card__header"><h3><i data-lucide="sliders-horizontal"></i> Download defaults</h3></div>
+    <div class="form-grid">
+      <label class="field"><span>Download type</span><select id="set-type"></select></label>
+      <label class="field"><span>Video mode</span><select id="set-mode"></select></label>
+      <label class="field"><span>Video quality</span><select id="set-quality"></select></label>
+      <label class="field"><span>Audio quality</span><select id="set-audio-quality"></select></label>
+      <label class="field">
+        <span>Maximum simultaneous downloads</span>
+        <input id="set-max" type="number" min="1" max="5" step="1">
+        <small class="field__hint">1–5. Extra tasks wait in a queue.</small>
+      </label>
+    </div>
+
+    <div class="field">
+      <span>Filename template</span>
+      <input id="set-template" type="text" spellcheck="false">
+      <small class="field__hint" id="template-preview">Preview: …</small>
+    </div>
+
+    <fieldset class="extras">
+      <legend>Default extras</legend>
+      <label class="check"><input type="checkbox" id="set-embed-thumb"><span>Embed thumbnail</span></label>
+      <label class="check"><input type="checkbox" id="set-embed-meta"><span>Embed metadata</span></label>
+      <label class="check"><input type="checkbox" id="set-subs"><span>Download &amp; embed subtitles</span></label>
+      <label class="check"><input type="checkbox" id="set-keep-temp"><span>Keep temporary files on failure</span></label>
+    </fieldset>
+
+    <label class="field">
+      <span>Subtitle languages (comma separated)</span>
+      <input id="set-sublangs" type="text" placeholder="en, es">
+    </label>
+  </section>
+
+  <section class="card">
+    <div class="card__header"><h3><i data-lucide="folder"></i> Destination</h3></div>
+    <div class="field">
+      <span>Default download folder</span>
+      <div class="folder-row">
+        <input id="set-dest" type="text" spellcheck="false">
+        <button id="set-browse" class="btn btn--ghost" type="button"><i data-lucide="folder-open"></i> Browse</button>
+        <button id="set-validate" class="icon-btn" type="button" aria-label="Validate folder"><i data-lucide="check"></i></button>
+      </div>
+      <small id="set-dest-hint" class="field__hint"></small>
+    </div>
+
+    <div class="card__header"><h3><i data-lucide="cookie"></i> Cookies &amp; runtime</h3></div>
+    <label class="field">
+      <span>Use cookies from browser</span>
+      <select id="set-cookies-browser"></select>
+      <small id="cookies-hint" class="field__hint">Optional. Detects Snap, Flatpak, and distribution profiles automatically. Only for content you are allowed to access; never used to bypass DRM or paywalls.</small>
+    </label>
+    <label class="field">
+      <span>cookies.txt path (optional)</span>
+      <input id="set-cookies-file" type="text" placeholder="/home/you/cookies.txt" spellcheck="false">
+    </label>
+    <label class="field">
+      <span>JavaScript runtime</span>
+      <input id="set-js-runtime" type="text" placeholder="auto, deno or node" spellcheck="false">
+      <small class="field__hint">YouTube extraction often needs Deno (preferred) or Node.</small>
+    </label>
+  </section>
+
+  <section class="card">
+    <div class="card__header"><h3><i data-lucide="refresh-cw"></i> Maintenance</h3></div>
+    <div class="maintenance-row">
+      <div>
+        <strong>yt-dlp</strong>
+        <p class="muted" id="ytdlp-version-line">Checking…</p>
+      </div>
+      <button id="update-ytdlp" class="btn btn--ghost" type="button"><i data-lucide="arrow-up-circle"></i> Update yt-dlp</button>
+    </div>
+    <div id="update-output" class="output-box" hidden></div>
+    <hr class="divider">
+    <div class="maintenance-row">
+      <div>
+        <strong>Reset settings</strong>
+        <p class="muted">Restore every preference to its default.</p>
+      </div>
+      <button id="reset-settings" class="btn btn--danger" type="button"><i data-lucide="rotate-ccw"></i> Reset</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__header"><h3><i data-lucide="stethoscope"></i> Dependency status</h3></div>
+    <div id="dependency-panel" class="dependency-panel"><p class="muted">Checking…</p></div>
+    <button id="refresh-deps" class="btn btn--ghost btn--sm" type="button"><i data-lucide="refresh-cw"></i> Refresh</button>
+  </section>
+</div>
+
+<div class="save-bar">
+  <span id="save-state" class="muted"></span>
+  <button id="save-settings-bottom" class="btn btn--primary" type="button"><i data-lucide="save"></i> Save settings</button>
+</div>
+{% endblock %}

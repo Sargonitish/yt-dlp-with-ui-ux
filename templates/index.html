@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero__eyebrow"><i data-lucide="sparkles"></i> Local · Private · Nothing uploaded</div>
+  <h1>Download videos at their best.</h1>
+  <p>Paste a YouTube link, choose a quality, and keep the result on this computer.</p>
+</section>
+
+<section class="card input-card" aria-labelledby="url-label">
+  <label class="sr-only" id="url-label" for="url-input">YouTube video URL</label>
+  <div class="url-row">
+    <i data-lucide="link" class="url-row__icon" aria-hidden="true"></i>
+    <input id="url-input" type="url" inputmode="url" placeholder="Paste your YouTube video URL here"
+           autocomplete="off" spellcheck="false">
+    <button id="paste-btn" class="btn btn--ghost" type="button"><i data-lucide="clipboard"></i> Paste</button>
+    <button id="clear-btn" class="icon-btn" type="button" aria-label="Clear URL"><i data-lucide="x"></i></button>
+  </div>
+  <div class="input-meta">
+    <span id="url-hint" class="hint">Supports youtube.com and youtu.be single-video links.</span>
+    <button id="fetch-btn" class="btn btn--primary" type="button">
+      Fetch video <i data-lucide="arrow-right"></i>
+    </button>
+  </div>
+</section>
+
+<div id="alert-slot"></div>
+
+<section id="video-section" hidden aria-live="polite">
+  <div class="card video-card">
+    <div class="video-card__thumb-wrap">
+      <img id="video-thumb" class="video-card__thumb" alt="Video thumbnail" loading="lazy">
+      <span id="video-duration" class="chip chip--overlay"></span>
+    </div>
+    <div class="video-card__body">
+      <h2 id="video-title"></h2>
+      <div class="video-card__meta">
+        <span><i data-lucide="user"></i><span id="video-channel"></span></span>
+        <span><i data-lucide="calendar"></i><span id="video-date"></span></span>
+        <span><i data-lucide="eye"></i><span id="video-views"></span></span>
+      </div>
+      <div class="resolution-strip" id="resolution-strip" aria-label="Available resolutions"></div>
+    </div>
+  </div>
+
+  <div class="layout-grid">
+    <div class="card">
+      <div class="card__header"><h3><i data-lucide="sliders-horizontal"></i> Download options</h3></div>
+      <div class="form-grid">
+        <label class="field">
+          <span>Download type</span>
+          <select id="opt-type"></select>
+        </label>
+        <label class="field">
+          <span>Video quality</span>
+          <select id="opt-quality"></select>
+        </label>
+        <label class="field">
+          <span>Video mode</span>
+          <select id="opt-mode"></select>
+          <small id="mode-hint" class="field__hint"></small>
+        </label>
+        <label class="field" id="audio-quality-field">
+          <span>Audio quality</span>
+          <select id="opt-audio-quality"></select>
+          <small id="audio-hint" class="field__hint"></small>
+        </label>
+        <label class="field" id="subs-field">
+          <span>Subtitle language</span>
+          <select id="opt-subs"></select>
+        </label>
+      </div>
+
+      <fieldset class="extras">
+        <legend>Optional extras</legend>
+        <label class="check"><input type="checkbox" id="opt-thumb"><span>Embed thumbnail</span></label>
+        <label class="check"><input type="checkbox" id="opt-meta"><span>Embed metadata</span></label>
+        <label class="check"><input type="checkbox" id="opt-subs-enable"><span>Download &amp; embed subtitles</span></label>
+      </fieldset>
+
+      <div class="field">
+        <span>Destination folder</span>
+        <div class="folder-row">
+          <input id="dest-input" type="text" placeholder="/home/you/Downloads" spellcheck="false">
+          <button id="browse-btn" class="btn btn--ghost" type="button"><i data-lucide="folder-open"></i> Browse</button>
+          <button id="validate-folder-btn" class="icon-btn" type="button" aria-label="Validate folder"><i data-lucide="check"></i></button>
+        </div>
+        <small id="dest-hint" class="field__hint"></small>
+      </div>
+    </div>
+
+    <aside class="card plan-card">
+      <div class="card__header"><h3><i data-lucide="file-video"></i> What will be downloaded</h3></div>
+      <div id="plan-body" class="plan-body">
+        <p class="muted">Fetch a video to see the exact formats, size and container.</p>
+      </div>
+      <div id="plan-warnings" class="warnings"></div>
+      <button id="download-btn" class="btn btn--primary btn--block" type="button" disabled>
+        <i data-lucide="download"></i> Download
+      </button>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head">
+    <h2><i data-lucide="activity"></i> Active downloads</h2>
+    <span id="task-count" class="muted">0 tasks</span>
+  </div>
+  <div id="tasks" class="tasks"></div>
+  <div id="tasks-empty" class="empty-state">
+    <i data-lucide="inbox"></i>
+    <p>No downloads yet. Paste a URL above to get started.</p>
+  </div>
+</section>
+
+<section id="details-panel" class="card details-card" hidden>
+  <div class="card__header">
+    <h3><i data-lucide="list-tree"></i> Available formats</h3>
+    <button class="btn btn--ghost btn--sm" id="toggle-formats" type="button">Show</button>
+  </div>
+  <div id="formats-body" class="formats-body" hidden></div>
+</section>
+{% endblock %}

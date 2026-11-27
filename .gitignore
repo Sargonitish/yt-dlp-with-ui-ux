@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Runtime data: settings, history, thumbnails, task temp, user downloads
+data/
+temp/
+downloads/
+
+# Local secrets and logs
+.env
+.env.*
+cookies.txt
+*.log
+
+# Local build notes
+YT-DLP PRO – Master Build Prompt (v2, corrected).md
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

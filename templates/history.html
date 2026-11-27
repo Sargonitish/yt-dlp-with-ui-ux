@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="hero__eyebrow"><i data-lucide="history"></i> Local record</div>
+    <h1>History</h1>
+    <p class="muted">Removing an entry never deletes the file. Deleting a file requires confirmation.</p>
+  </div>
+  <div class="page-head__actions">
+    <select id="history-filter" aria-label="Filter history">
+      <option value="all">All statuses</option>
+      <option value="completed">Completed</option>
+      <option value="failed">Failed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <button id="refresh-history" class="btn btn--ghost" type="button"><i data-lucide="refresh-cw"></i> Refresh</button>
+  </div>
+</section>
+
+<div id="history-list" class="history-list"></div>
+<div id="history-empty" class="empty-state" hidden>
+  <i data-lucide="inbox"></i>
+  <p>No history yet. Finished downloads appear here.</p>
+</div>
+{% endblock %}

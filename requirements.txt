@@ -1,0 +1,8 @@
+# YT-DLP PRO - Python dependencies
+# Python 3.10+ required.
+
+Flask>=3.0.0,<4
+yt-dlp>=2026.11.24
+# JavaScript challenge solver used by yt-dlp for some YouTube videos.
+yt-dlp-ejs>=0.8.0
+pytest>=8.0.0
