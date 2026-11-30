@@ -581,7 +581,7 @@
         </div>
 
         <dl class="stats">
-          <div><dt>109</dt><dd>offline pytest tests passing</dd></div>
+          <div><dt>116</dt><dd>offline pytest tests passing</dd></div>
           <div><dt>3 + 2</dt><dd>video &amp; audio output modes</dd></div>
           <div><dt>1–5</dt><dd>live concurrent tasks</dd></div>
           <div><dt>100%</dt><dd>local on 127.0.0.1</dd></div>
@@ -794,12 +794,13 @@ Use --list-formats for a list of available formats.</code></pre>
       <div class="section__head">
         <span class="kicker">Setup &amp; Usage</span>
         <h2>Run locally in minutes (Web UI or CLI harness).</h2>
-        <p>Requires Python 3.10+ (tested on 3.12), FFmpeg &amp; FFprobe on <code>PATH</code>, Deno or Node.js, and optional <code>python3-tk</code> / <code>zenity</code> / <code>kdialog</code> for the native folder dialog.</p>
+        <p>Requires Python 3.10+ (tested on 3.12), FFmpeg &amp; FFprobe on <code>PATH</code>, Deno or Node.js, and optional <code>python3-tk</code> / <code>zenity</code> / <code>kdialog</code> for the native folder dialog. The Windows EXE build bundles Python, FFmpeg/FFprobe, Deno, and the local EJS solver so end users only double-click one file.</p>
       </div>
 
       <div class="install-tabs" role="tablist" aria-label="Installation and CLI tabs">
         <button class="tab-btn" role="tab" aria-selected="true" data-install="ubuntu">Ubuntu / Debian</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-install="windows">Windows 11</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-install="exe">Windows EXE</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-install="run">Run &amp; Use App</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-install="cli">CLI Harness (cli.py)</button>
       </div>
@@ -822,6 +823,10 @@ sudo apt install -y ffmpeg python3-tk zenity
 curl -fsSL https://deno.land/install.sh | sh
 # or Node.js: sudo apt install -y nodejs</code></pre>
       </div>
+
+      <p class="muted" style="margin-top:14px; font-size:0.84rem;">
+        <strong>Windows EXE verified under Wine:</strong> the built PE starts, serves the dashboard, detects bundled FFmpeg 9.1 / FFprobe / Deno 2.9.8 / local EJS solver, extracts live formats for <code>Wjew3Rc1PYI</code>, and completed a real 144p MP4 download (H.264/AAC) that passed FFprobe. Native Windows 11 hardware, automatic browser opening, and the folder dialog still need a real-device check.
+      </p>
 
       <div class="split" style="margin-top:26px;">
         <div class="tpl-box">
@@ -892,7 +897,7 @@ routes/             main.py, download.py, settings.py, history.py
 templates/          index, settings, history, base
 static/             CSS, vanilla JS, vendored Lucide icons, favicon
 docs/               Project showcase website (GitHub Pages)
-tests/              Offline deterministic pytest suite (109 tests)</code></pre>
+tests/              Offline deterministic pytest suite (116 tests)</code></pre>
         </div>
 
         <div class="card">
@@ -953,7 +958,7 @@ tests/              Offline deterministic pytest suite (109 tests)</code></pre>
       </div>
 
       <div class="grid-4">
-        <div class="test-card"><strong>109</strong><span>offline pytest tests passing</span></div>
+        <div class="test-card"><strong>116</strong><span>offline pytest tests passing</span></div>
         <div class="test-card"><strong>2160p</strong><span>AV1 / VP9 plan verified</span></div>
         <div class="test-card"><strong>1080p</strong><span>H.264 / AAC MP4 plan</span></div>
         <div class="test-card"><strong>144p</strong><span>end-to-end FFprobe verified</span></div>
@@ -964,7 +969,7 @@ tests/              Offline deterministic pytest suite (109 tests)</code></pre>
           <h3>Verified in This Build</h3>
           <ul class="check-list" style="margin-top:12px;">
             <li><span class="check-icon">✓</span><span>Environment: Ubuntu 24.04, Python 3.12, FFmpeg/FFprobe 6.1.1, Deno 2.9.5.</span></li>
-            <li><span class="check-icon">✓</span><span>109 offline tests (<code>.venv/bin/python -m pytest -q</code>): URL/path/filename security, dynamic format chains, JS runtime, error mapping, atomic JSON storage, FFmpeg <code>lavfi</code> integration, SSE bus, retry merge, cookie detection/redaction, and Flask middleware.</span></li>
+            <li><span class="check-icon">✓</span><span>116 offline tests (<code>.venv/bin/python -m pytest -q</code>): URL/path/filename security, dynamic format chains, JS runtime, error mapping, atomic JSON storage, FFmpeg <code>lavfi</code> integration, SSE bus, retry merge, cookie detection/redaction, and Flask middleware.</span></li>
             <li><span class="check-icon">✓</span><span>Real network downloads in Best Quality MKV, MP4 Compatible, MP3, and M4A, plus <strong>Keep both</strong> renaming, cancellation, SSE progress, history, and delete confirmation.</span></li>
             <li><span class="check-icon">✓</span><span>4K video <code>Wjew3Rc1PYI</code> format plans (2160p→144p), 144p H.264/AAC MP4 &amp; AV1/Opus MKV downloads, MP4 Re-encode, and unavailable-selector retry.</span></li>
             <li><span class="check-icon">✓</span><span>Browser UI end-to-end with zero JS console errors, plus Snap Chromium cookie extraction (<code>~/snap/chromium/common/chromium/Default</code>).</span></li>
@@ -977,7 +982,7 @@ tests/              Offline deterministic pytest suite (109 tests)</code></pre>
             <li><span class="warn-icon">!</span><span>Single-video downloads only; playlists and live/upcoming streams are rejected.</span></li>
             <li><span class="warn-icon">!</span><span>No DRM, paywall, or access-control circumvention.</span></li>
             <li><span class="warn-icon">!</span><span>Built-in Flask server is intended strictly for single-user localhost use—never expose to a network.</span></li>
-            <li><span class="warn-icon">!</span><span>Not exhaustively verified: Windows 11 on real hardware (uses <code>pathlib</code> + platform checks; needs verification), full 4K/8K real downloads, interrupted-network recovery on every OS, and bot-check/age-restricted content requiring cookies.</span></li>
+            <li><span class="warn-icon">!</span><span>Not exhaustively verified: native Windows 11 hardware (the PE build was verified under Wine, including a real 144p MP4 download; native browser auto-open and folder dialog still need a device check), full 4K/8K real downloads, interrupted-network recovery on every OS, and age-restricted content requiring valid cookies.</span></li>
           </ul>
         </div>
       </div>
@@ -1080,9 +1085,13 @@ tests/              Offline deterministic pytest suite (109 tests)</code></pre>
           title: "Windows 11 PowerShell setup (needs verification on real Windows)",
           code: "# 1. Install Python 3.10+ (tick 'Add python.exe to PATH')\n# 2. Install FFmpeg and Deno (or OpenJS.NodeJS.LTS):\nwinget install Gyan.FFmpeg\nwinget install DenoLand.Deno\n\n# 3. Create venv & install Python packages:\ncd C:\\path\\to\\yt-dlp\npy -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt"
         },
+        exe: {
+          title: "Build a one-click Windows EXE (starts the site automatically)",
+          code: "# Option A: build on Windows\n# Install Python 3.10+ with 'Add python.exe to PATH', then double-click:\nbuild_windows.bat\n\n# The script creates .venv, installs requirements + PyInstaller,\n# downloads FFmpeg/FFprobe and Deno into bin/, and builds:\ndist\\YT-DLP-PRO.exe\n\n# Double-click YT-DLP-PRO.exe. It starts the local Flask server,\n# opens http://127.0.0.1:<free-port>/ in the default browser, and\n# keeps a console window open for logs and Ctrl+C shutdown.\n\n# Option B: let GitHub Actions build it on a Windows runner\n# Actions -> 'Build Windows EXE' -> Run workflow\n# (or push a tag such as v1.0.0 to attach the EXE to a release)\n\n# Packaged behavior:\n# - data/history/thumbs/temp: %LOCALAPPDATA%\\YT-DLP PRO\n# - downloads: %USERPROFILE%\\Downloads\\YT-DLP PRO\n# - create portable.txt next to the EXE to keep data beside it\n# - embedded yt-dlp cannot self-update; ship a newer EXE instead\n# - the EXE is unsigned, so SmartScreen may warn"
+        },
         run: {
           title: "Run & run offline tests",
-          code: "# Start web UI on http://127.0.0.1:5000 (auto-increments if busy)\npython app.py\n\n# Start without opening browser automatically\npython app.py --no-browser\n\n# Run the offline deterministic test suite (109 tests)\n.venv/bin/python -m pytest -q"
+          code: "# Start web UI on http://127.0.0.1:5000 (auto-increments if busy)\npython app.py\n\n# Start without opening browser automatically\npython app.py --no-browser\n\n# Run the offline deterministic test suite (116 tests)\n.venv/bin/python -m pytest -q"
         },
         cli: {
           title: "CLI harness (engine only)",

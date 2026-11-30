@@ -282,6 +282,22 @@ def is_within(child: Path, parent: Path) -> bool:
         return False
 
 
+def _windows_path_is_protected(path: str) -> bool:
+    """Match Windows protected folders without blocking the whole drive.
+
+    ``C:\\`` is a drive root: only the root itself is protected. Folder
+    entries such as ``C:\\Windows`` protect the folder and its children.
+    """
+    win = path.replace("/", "\\").lower().rstrip("\\")
+    for protected in PROTECTED_PATHS_WINDOWS:
+        base = protected.replace("/", "\\").lower().rstrip("\\")
+        if win == base:
+            return True
+        if not base.endswith(":") and win.startswith(base + "\\"):
+            return True
+    return False
+
+
 def is_protected_path(path: Path) -> bool:
     resolved = path.resolve(strict=False)
     normalized = str(resolved).replace("\\", "/").rstrip("/") or "/"
@@ -291,12 +307,8 @@ def is_protected_path(path: Path) -> bool:
     for protected in candidates:
         if protected != "/" and normalized.startswith(protected + "/"):
             return True
-    if os.name == "nt":
-        win = str(resolved).lower().rstrip("\\")
-        for protected in PROTECTED_PATHS_WINDOWS:
-            base = protected.rstrip("\\")
-            if win == base or win.startswith(base + "\\"):
-                return True
+    if os.name == "nt" and _windows_path_is_protected(str(resolved)):
+        return True
     return False
 
 

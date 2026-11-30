@@ -93,6 +93,21 @@ failed(tk_error or "No graphical folder picker available (tkinter, zenity or kdi
 """
 
 
+def _picker_argv(argv: list[str]) -> list[str]:
+    """Remove the launcher flag so the picker sees the initial directory."""
+    if len(argv) > 1 and argv[1] == "--folder-picker":
+        return [argv[0], *argv[2:]]
+    return list(argv)
+
+
+def run_picker_cli() -> None:
+    """Run the picker script inside a frozen child process."""
+    # The launcher is invoked as ``app.exe --folder-picker <initial-dir>``.
+    # The picker script expects the initial directory in ``sys.argv[1]``.
+    sys.argv = _picker_argv(sys.argv)
+    exec(compile(PICKER_SCRIPT, "<folder-picker>", "exec"), {"__name__": "__main__"})
+
+
 class FolderPickerError(RuntimeError):
     pass
 
@@ -105,7 +120,11 @@ def pick_folder(initial_dir: str | None = None) -> str | None:
     """
     env = dict(os.environ)
     env.setdefault("PYTHONIOENCODING", "utf-8")
-    cmd = [sys.executable, "-c", PICKER_SCRIPT, initial_dir or ""]
+    if getattr(sys, "frozen", False):
+        cmd = [sys.executable, "--folder-picker", initial_dir or ""]
+    else:
+        cmd = [sys.executable, "-c", PICKER_SCRIPT, initial_dir or ""]
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WINDOWS else 0
     try:
         proc = subprocess.run(
             cmd,
@@ -114,6 +133,7 @@ def pick_folder(initial_dir: str | None = None) -> str | None:
             timeout=FOLDER_PICKER_TIMEOUT,
             env=env,
             check=False,
+            creationflags=creationflags,
         )
     except subprocess.TimeoutExpired:
         raise FolderPickerError("The folder dialog timed out. Enter the path manually.")

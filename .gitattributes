@@ -1,0 +1,15 @@
+# Windows scripts should be checked out with CRLF so cmd.exe and PowerShell
+# behave predictably on the build machine.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary

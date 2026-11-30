@@ -62,11 +62,38 @@ def install_hint(tool: str) -> str:
     return INSTALL_HINTS.get(tool, {}).get(platform_key(), "")
 
 
+def _bundled_executable(name: str) -> str | None:
+    """Find FFmpeg/Deno/etc. shipped next to the app or inside a PyInstaller bundle."""
+    roots: list[Path] = []
+    if getattr(sys, "frozen", False):
+        roots.append(Path(sys.executable).resolve().parent)
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            roots.append(Path(meipass))
+    else:
+        roots.append(Path(__file__).resolve().parent.parent)
+
+    names = [name]
+    if IS_WINDOWS and not name.lower().endswith(".exe"):
+        names.insert(0, f"{name}.exe")
+
+    for root in roots:
+        for folder in (root, root / "bin"):
+            for filename in names:
+                candidate = folder / filename
+                if candidate.is_file() and (IS_WINDOWS or os.access(candidate, os.X_OK)):
+                    return str(candidate)
+    return None
+
+
 def find_executable(name: str, configured: str | None = None) -> str | None:
     if configured:
         candidate = Path(configured).expanduser()
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return str(candidate)
+    bundled = _bundled_executable(name)
+    if bundled:
+        return bundled
     return shutil.which(name)
 
 
@@ -281,6 +308,15 @@ def ytdlp_update_command() -> list[str]:
 
 def update_ytdlp(timeout: int = 180) -> dict:
     """Run pip to update yt-dlp. Returns {ok, output, version}."""
+    if getattr(sys, "frozen", False):
+        return {
+            "ok": False,
+            "output": (
+                "This is a packaged build, so yt-dlp cannot be updated in place. "
+                "Download a newer YT-DLP-PRO.exe to update yt-dlp."
+            ),
+            "version": get_ytdlp_version(),
+        }
     cmd = ytdlp_update_command()
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)

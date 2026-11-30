@@ -8,6 +8,7 @@ import pytest
 
 from core.security import (
     ValidationError,
+    _windows_path_is_protected,
     is_playlist_url,
     is_protected_path,
     is_within,
@@ -127,6 +128,21 @@ def test_path_guards(tmp_path: Path):
     assert is_protected_path(Path("/etc"))
     assert is_protected_path(Path("/"))
     assert not is_protected_path(root)
+
+
+def test_windows_path_guards_allow_user_folders():
+    # A drive root is protected, but normal folders on that drive are not.
+    assert _windows_path_is_protected("C:\\")
+    assert _windows_path_is_protected("c:/")
+    assert _windows_path_is_protected("C:\\Windows")
+    assert _windows_path_is_protected("C:\\Windows\\System32")
+    assert _windows_path_is_protected("C:\\Program Files\\App")
+    assert _windows_path_is_protected("C:\\ProgramData")
+
+    assert not _windows_path_is_protected("C:\\Users\\nitish\\Downloads")
+    assert not _windows_path_is_protected("C:\\Users\\nitish\\Downloads\\YT-DLP PRO")
+    assert not _windows_path_is_protected("D:\\downloads")
+    assert not _windows_path_is_protected("C:\\WindowsApps")
 
 
 def test_validate_destination_folder(tmp_path: Path):

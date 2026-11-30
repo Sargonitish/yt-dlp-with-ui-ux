@@ -9,12 +9,50 @@ APP_NAME = "YT-DLP PRO"
 APP_SUBTITLE = "Your Local Video Downloader"
 APP_VERSION = "1.0.0"
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-TEMP_DIR = BASE_DIR / "temp"
-DOWNLOADS_DIR = BASE_DIR / "downloads"
-STATIC_DIR = BASE_DIR / "static"
-TEMPLATES_DIR = BASE_DIR / "templates"
+IS_WINDOWS = sys.platform.startswith("win")
+IS_MAC = sys.platform == "darwin"
+FROZEN = bool(getattr(sys, "frozen", False))
+
+
+def _resource_dir() -> Path:
+    """Directory containing bundled static/templates assets."""
+    if FROZEN:
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    return Path(__file__).resolve().parent
+
+
+def _portable_mode() -> bool:
+    """A portable build keeps its data next to the executable."""
+    if not FROZEN:
+        return False
+    return (Path(sys.executable).resolve().parent / "portable.txt").is_file()
+
+
+RESOURCE_DIR = _resource_dir()
+BASE_DIR = RESOURCE_DIR
+EXE_DIR = Path(sys.executable).resolve().parent if FROZEN else BASE_DIR
+PORTABLE = _portable_mode()
+
+if not FROZEN:
+    APP_HOME = BASE_DIR
+    DOWNLOADS_DIR = BASE_DIR / "downloads"
+elif PORTABLE:
+    APP_HOME = EXE_DIR
+    DOWNLOADS_DIR = EXE_DIR / "downloads"
+else:
+    if IS_WINDOWS:
+        _local = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or str(Path.home())
+        APP_HOME = Path(_local) / "YT-DLP PRO"
+    elif IS_MAC:
+        APP_HOME = Path.home() / "Library" / "Application Support" / "YT-DLP PRO"
+    else:
+        APP_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "yt-dlp-pro"
+    DOWNLOADS_DIR = Path.home() / "Downloads" / "YT-DLP PRO"
+
+DATA_DIR = APP_HOME / "data"
+TEMP_DIR = APP_HOME / "temp"
+STATIC_DIR = RESOURCE_DIR / "static"
+TEMPLATES_DIR = RESOURCE_DIR / "templates"
 THUMB_CACHE_DIR = DATA_DIR / "thumbs"
 
 SETTINGS_FILE = DATA_DIR / "settings.json"
@@ -188,9 +226,6 @@ DEFAULT_SETTINGS = {
 # FFmpeg/FFprobe are invoked with argument lists only.
 FFMPEG = os.environ.get("YTDLP_PRO_FFMPEG", "ffmpeg")
 FFPROBE = os.environ.get("YTDLP_PRO_FFPROBE", "ffprobe")
-
-IS_WINDOWS = sys.platform.startswith("win")
-IS_MAC = sys.platform == "darwin"
 
 
 def ensure_dirs() -> None:

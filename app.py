@@ -220,8 +220,14 @@ def print_startup_report(settings: SettingsManager) -> None:
 
 
 def main() -> None:
+    if "--folder-picker" in sys.argv:
+        from core.folder_picker import run_picker_cli
+
+        run_picker_cli()
+        return
+
     if "--help" in sys.argv or "-h" in sys.argv:
-        print("Usage: python app.py [--no-browser]")
+        print("Usage: python app.py [--no-browser] [--folder-picker]")
         return
 
     port = find_free_port()

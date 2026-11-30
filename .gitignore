@@ -18,6 +18,16 @@ downloads/
 cookies.txt
 *.log
 
+# Packaged builds and downloaded helper binaries
+build/
+dist/
+bin/
+*.exe
+portable.txt
+
+# Separate reference clone kept in the workspace
+new/
+
 # Local build notes
 YT-DLP PRO – Master Build Prompt (v2, corrected).md
 

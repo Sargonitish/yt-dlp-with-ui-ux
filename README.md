@@ -130,6 +130,65 @@ sudo apt install -y nodejs
 > exercised on a Windows machine during this build. Treat Windows behavior as
 > **needs verification**.
 
+### Build a one-click Windows EXE
+
+The packaged build starts the local server and opens the browser automatically.
+FFmpeg, FFprobe, Deno, and the local `yt-dlp-ejs` solver are bundled, so end
+users do not need Python or any helper tools installed. Building the EXE needs
+an internet connection to download FFmpeg/Deno and PyInstaller.
+
+**Option A — build on Windows**
+
+1. Install Python 3.10+ and tick **Add python.exe to PATH**.
+2. Double-click `build_windows.bat` (or run it from a terminal).
+3. The script creates `.venv`, installs dependencies, downloads FFmpeg/FFprobe
+   and Deno into `bin/`, and runs PyInstaller.
+4. The result is `dist\YT-DLP-PRO.exe`. Double-click it.
+
+**Option B — build with GitHub Actions**
+
+The workflow in `.github/workflows/build-windows.yml` builds the EXE on a
+Windows runner:
+
+- Run **Build Windows EXE** manually from the Actions tab, or push a tag such
+  as `v1.0.0`.
+- Download the `YT-DLP-PRO-windows` artifact from the workflow run.
+- Tag builds also attach `YT-DLP-PRO.exe` to the GitHub release.
+
+**Packaged-build behavior**
+
+- Data (settings, history, thumbnails, temp files) is stored in
+  `%LOCALAPPDATA%\YT-DLP PRO`.
+- Default downloads go to `%USERPROFILE%\Downloads\YT-DLP PRO`.
+- Create an empty file named `portable.txt` next to the EXE to keep data and
+  downloads beside the executable instead.
+- The console window stays open while the server runs. Press `Ctrl+C` or close
+  it to stop the app.
+- Because FFmpeg and Deno are embedded, the EXE is large (roughly 200–300 MB)
+  and the first launch can take several seconds while PyInstaller extracts it
+  to a temporary directory.
+- A packaged EXE cannot update its embedded yt-dlp in place. Download a newer
+  `YT-DLP-PRO.exe` to update yt-dlp.
+- The EXE is unsigned, so Windows SmartScreen may show a warning. Code-sign the
+  EXE for distribution if needed.
+- `packaging/THIRD_PARTY_NOTICES.md` is copied next to the EXE. FFmpeg is
+  bundled as a separate GPL executable; comply with its license when
+  redistributing the build.
+
+PyInstaller does not cross-compile: a Windows `.exe` must be built on Windows
+(or by the GitHub Actions Windows runner), not on Linux. The Windows PE was
+also built and smoke-tested under Wine with Windows Python 3.12:
+
+- `YT-DLP-PRO.exe --help` starts correctly.
+- The packaged server serves the dashboard and static assets.
+- The bundled FFmpeg 9.1, FFprobe, Deno 2.9.8, and local EJS solver are detected.
+- Live metadata extraction for `Wjew3Rc1PYI` exposed 2160p down to 144p.
+- A real 144p MP4 download produced H.264/AAC and passed FFprobe verification.
+
+Native Windows 11 hardware, automatic browser opening, the native folder
+dialog, and a full 4K download still need a real-device check. The Linux build
+(`dist/YT-DLP-PRO`) was also smoke-tested separately.
+
 ---
 
 ## Run
@@ -397,7 +456,7 @@ data/                   settings.json, history.json, thumbnail cache (runtime)
 ## What was tested in this build
 
 - Ubuntu 24.04, Python 3.12, FFmpeg/FFprobe 6.1.1, Deno 2.9.5.
-- Offline pytest suite: 109 passing tests (URL/path/filename security, dynamic
+- Offline pytest suite: 116 passing tests (URL/path/filename security, dynamic
   format chains and MP4 remux/re-encode policy, JS-runtime options, error
   mapping, atomic storage, FFprobe/FFmpeg integration, SSE bus, retry merge,
   browser-cookie detection/redaction, API middleware).
