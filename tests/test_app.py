@@ -1,9 +1,12 @@
 """Flask API and security middleware tests (offline)."""
 from __future__ import annotations
 
+import socket
+import threading
+
 import pytest
 
-from app import create_app
+from app import create_app, open_browser_when_ready
 
 
 @pytest.fixture(scope="module")
@@ -94,6 +97,26 @@ def test_unknown_api_route_returns_json(client, app):
     response = client.get("/api/does-not-exist", headers=auth(app))
     assert response.status_code == 404
     assert response.get_json()["ok"] is False
+
+
+def test_open_browser_waits_for_listening_port(monkeypatch):
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    port = server.getsockname()[1]
+    opened = []
+    monkeypatch.setattr("app.webbrowser.open", lambda url: opened.append(url))
+
+    worker = threading.Thread(
+        target=open_browser_when_ready,
+        args=("http://127.0.0.1/test/", port, 3.0),
+        daemon=True,
+    )
+    worker.start()
+    worker.join(5)
+    server.close()
+
+    assert opened == ["http://127.0.0.1/test/"]
 
 
 def test_folder_validation_endpoint(client, app, tmp_path):

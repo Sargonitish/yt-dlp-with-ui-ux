@@ -40,6 +40,21 @@ from routes.main import main_bp
 from routes.settings import settings_bp
 
 
+def open_browser_when_ready(url: str, port: int, timeout: float = 20.0) -> None:
+    """Open the browser only after the local server accepts connections."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection((HOST, port), timeout=0.25):
+                break
+        except OSError:
+            time.sleep(0.2)
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
 def find_free_port(start: int = DEFAULT_PORT, attempts: int = 25) -> int:
     for port in range(start, start + attempts):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -257,7 +272,11 @@ def main() -> None:
         pass
 
     if "--no-browser" not in sys.argv:
-        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+        threading.Thread(
+            target=open_browser_when_ready,
+            args=(url, port),
+            daemon=True,
+        ).start()
 
     app.run(host=HOST, port=port, threaded=True, debug=False, use_reloader=False)
 

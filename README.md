@@ -462,7 +462,7 @@ data/                   settings.json, history.json, thumbnail cache (runtime)
 ## What was tested in this build
 
 - Ubuntu 24.04, Python 3.12, FFmpeg/FFprobe 6.1.1, Deno 2.9.5.
-- Offline pytest suite: 116 passing tests (URL/path/filename security, dynamic
+- Offline pytest suite: 117 passing tests (URL/path/filename security, dynamic
   format chains and MP4 remux/re-encode policy, JS-runtime options, error
   mapping, atomic storage, FFprobe/FFmpeg integration, SSE bus, retry merge,
   browser-cookie detection/redaction, API middleware).
