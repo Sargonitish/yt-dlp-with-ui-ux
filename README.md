@@ -170,9 +170,9 @@ the app code without needing the `workflow` token scope.
   downloads beside the executable instead.
 - The console window stays open while the server runs. Press `Ctrl+C` or close
   it to stop the app.
-- Because FFmpeg and Deno are embedded, the EXE is large (roughly 200–300 MB)
-  and the first launch can take several seconds while PyInstaller extracts it
-  to a temporary directory.
+- Because FFmpeg and Deno are embedded, the EXE is large (about 140 MB) and
+  the first launch can take several seconds while PyInstaller extracts it to a
+  temporary directory.
 - A packaged EXE cannot update its embedded yt-dlp in place. Download a newer
   `YT-DLP-PRO.exe` to update yt-dlp.
 - The EXE is unsigned, so Windows SmartScreen may show a warning. Code-sign the
