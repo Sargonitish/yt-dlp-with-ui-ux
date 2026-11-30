@@ -1,0 +1,57 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "pyinstaller>=6.10"
+
+      - name: Bundle FFmpeg, FFprobe and Deno
+        shell: pwsh
+        run: '& ./packaging/download_deps.ps1'
+
+      - name: Build one-file executable
+        run: python -m PyInstaller --clean --noconfirm packaging/yt-dlp-pro.spec
+
+      - name: Copy third-party notices
+        shell: pwsh
+        run: Copy-Item packaging/THIRD_PARTY_NOTICES.md dist/THIRD_PARTY_NOTICES.md
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YT-DLP-PRO-windows
+          path: |
+            dist/YT-DLP-PRO.exe
+            dist/THIRD_PARTY_NOTICES.md
+          if-no-files-found: error
+
+      - name: Attach EXE to GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/YT-DLP-PRO.exe
+            dist/THIRD_PARTY_NOTICES.md

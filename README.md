@@ -147,13 +147,19 @@ an internet connection to download FFmpeg/Deno and PyInstaller.
 
 **Option B — build with GitHub Actions**
 
-The workflow in `.github/workflows/build-windows.yml` builds the EXE on a
-Windows runner:
+The workflow recipe is in `packaging/github-actions/build-windows.yml`. To
+enable it:
 
-- Run **Build Windows EXE** manually from the Actions tab, or push a tag such
-  as `v1.0.0`.
-- Download the `YT-DLP-PRO-windows` artifact from the workflow run.
-- Tag builds also attach `YT-DLP-PRO.exe` to the GitHub release.
+1. Copy it to `.github/workflows/build-windows.yml`.
+2. Push with a GitHub token that includes the `workflow` scope (the GitHub CLI
+   default token may not have it; run `gh auth refresh -s workflow` first).
+3. Run **Build Windows EXE** manually from the Actions tab, or push a tag such
+   as `v1.0.0`.
+4. Download the `YT-DLP-PRO-windows` artifact from the workflow run.
+
+Tag builds also attach `YT-DLP-PRO.exe` to the GitHub release. The workflow is
+kept outside `.github/workflows/` in the source tree so contributors can push
+the app code without needing the `workflow` token scope.
 
 **Packaged-build behavior**
 
